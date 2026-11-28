@@ -183,6 +183,36 @@ function Index() {
   function chooseType(type: MachineType) {
     setSelection(changeMachineType(selection, type));
   }
+
+  function updateMachineSelection(nextSelection: ReportSelection) {
+    setSelection(nextSelection);
+
+    const { building, type, machine } = nextSelection;
+
+    if (
+      !participant ||
+      !buildings.includes(building) ||
+      !type ||
+      !machines[type]?.includes(machine)
+    ) {
+      return;
+    }
+
+    if (
+      building === selection.building &&
+      type === selection.type &&
+      machine === selection.machine
+    ) {
+      return;
+    }
+
+    captureEvent("student_selected_laundry_machine", {
+      participant_id: participant.id,
+      building,
+      machine_type: type,
+      machine_id: machine,
+    });
+  }
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -333,7 +363,7 @@ onClick={() => {
                     value={selection.building}
                     aria-invalid={Boolean(errors.building)}
                     aria-describedby={errors.building ? "building-error" : undefined}
-                    onChange={(e) => setSelection({ ...selection, building: e.target.value })}
+                    onChange={(e) => updateMachineSelection({ ...selection, building: e.target.value })}
                   >
                     <option value="">Select a building</option>
                     {buildings.map((building) => (
@@ -389,7 +419,7 @@ onClick={() => {
                     value={selection.machine}
                     aria-invalid={Boolean(errors.machine)}
                     aria-describedby="machine-note machine-error"
-                    onChange={(e) => setSelection({ ...selection, machine: e.target.value })}
+                    onChange={(e) => updateMachineSelection({ ...selection, machine: e.target.value })}
                   >
                     <option value="">Select a machine</option>
                     {selection.type &&
