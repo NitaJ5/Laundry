@@ -183,6 +183,25 @@ function Index() {
   function chooseType(type: MachineType) {
     setSelection(changeMachineType(selection, type));
   }
+  function chooseIssue(issue: string) {
+    const type = selection.type;
+
+    if (!type || (!issues[type].includes(issue) && issue !== otherProblem)) {
+      return;
+    }
+
+    if (selection.issue === issue) return;
+
+    setSelection({ ...selection, issue });
+
+    if (!participant) return;
+
+    captureEvent("student_selected_problem_type", {
+      participant_id: participant.id,
+      machine_type: type,
+      selection_kind: issue === otherProblem ? "custom" : "predefined",
+    });
+  }
 
   function updateMachineSelection(nextSelection: ReportSelection) {
     setSelection(nextSelection);
@@ -451,8 +470,8 @@ onClick={() => {
                             name="issue"
                             value={issue}
                             checked={selection.issue === issue}
-                            onChange={() => setSelection({ ...selection, issue })}
-                          />
+                            onChange={() => chooseIssue(issue)}     
+                                                 />
                           <span>{issue}</span>
                         </label>
                       ))}
