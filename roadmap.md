@@ -1,4 +1,7 @@
 # Prototype delivery
+- [x] Clarify username entry and equipment selection without changing validation or options.
+- [x] Add a live pre-submission summary and clarify simulated submission and maintenance limitations.
+- [x] Verify the usability updates on mobile and desktop, including a saved report.
 - [ ] Add username-only cookie sessions after the opening Report a Problem action.
 - [ ] Persist validated reports and derive participant ISO-week statistics in Asia/Tbilisi.
 - [ ] Provide restricted administrator export and verify persistence, isolation, boundaries, and reporting.

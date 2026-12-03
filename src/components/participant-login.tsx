@@ -23,10 +23,11 @@ export function ParticipantLogin({ onLogin, onBack }: { onLogin: (participant: P
     <div className="form-topline"><Button variant="ghost" size="touch" className="back-action" onClick={onBack} disabled={busy}><ArrowLeft />Back</Button><span className="step-label">YOUR ACCOUNT</span></div>
     <div className="login-symbol"><UserRound size={30} strokeWidth={1.6} /></div>
     <h1 id="login-title">Sign up or log in</h1>
-    <p className="login-guidance">New here? Choose a username. Already submitted a report? Enter the same username to see your previous activity.</p>
+    <p className="login-guidance">Enter your name or choose a username to continue with your report. Use one word, such as nita or nita.javelidze. Returning? Enter the same username to keep your reports together.</p>
     <form onSubmit={submit} noValidate>
-      <div className="form-section"><label className="field-label" htmlFor="username">Username</label>
-        <input className="username-input" id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} value={username} onChange={event => setUsername(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "login-error" : undefined} disabled={busy} />
+      <div className="form-section"><label className="field-label" htmlFor="username">Your name or username</label>
+        <input className="username-input" id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} placeholder="e.g. nita.javelidze" value={username} onChange={event => setUsername(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "username-help login-error" : "username-help"} disabled={busy} />
+        <p className="field-help" id="username-help">Use up to 40 letters, numbers, dots, underscores or hyphens, without spaces.</p>
         {error && <p className="field-error" id="login-error" role="alert">{error}</p>}
       </div>
       <Button variant="report" size="touch" className="primary-action" disabled={busy} type="submit">{busy ? "Logging in…" : "Continue"}<ArrowRight /></Button>

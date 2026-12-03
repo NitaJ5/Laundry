@@ -32,6 +32,7 @@ use the editor.
 - Keep the opening, username entry, report form, and confirmation as index-route UI states; report records are durable while navigation remains unchanged.
 - Keep building and machine options, machine-type resets, and predefined/custom problem validation in the browser-safe laundry-report module; the server submission schema reuses those rules.
 - Define visual styles and semantic color tokens in src/styles.css; shared Button variants supply accessible touch controls.
+- Derive the pre-submission summary directly from current form selections, without duplicate state, so corrections always appear immediately.
 - Custom experiment participants use server-validated hashed cookie sessions, not Cloud Auth; all participant tables and RPCs deny browser roles, and privileged access is confined to session-scoped server functions.
 - Derive weekly counts in SQL from immutable original report timestamps; database triggers prevent history loss and request UUIDs make retries idempotent.
 - Provide all-participant analysis through a service-only SQL view and privileged Cloud access, never through username-gated admin endpoints.
