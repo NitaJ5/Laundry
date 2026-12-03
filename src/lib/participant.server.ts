@@ -1,4 +1,4 @@
-import { deleteCookie, getCookie, getRequestUrl, setCookie, setResponseHeader } from "@tanstack/react-start/server";
+import { deleteCookie, getCookie, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { SESSION_SECONDS } from "./participant";
 
 const cookieName = "kiu_participant";
@@ -19,9 +19,11 @@ export async function requireSessionHash() {
 }
 export function writeSession(token: string) {
   privateResponse();
-  setCookie(cookieName, token, { httpOnly: true, secure: getRequestUrl().protocol === "https:", sameSite: "lax", path: "/", maxAge: SESSION_SECONDS });
+  // Partitioning preserves the session inside the cross-site Lovable preview.
+  // Secure + SameSite=None is required for CHIPS; request CSRF checks remain enabled.
+  setCookie(cookieName, token, { httpOnly: true, secure: true, sameSite: "none", partitioned: true, path: "/", maxAge: SESSION_SECONDS });
 }
 export function clearSession() {
   privateResponse();
-  deleteCookie(cookieName, { path: "/" });
+  deleteCookie(cookieName, { secure: true, sameSite: "none", partitioned: true, path: "/" });
 }

@@ -80,6 +80,7 @@ function Index() {
   const [showUsernameReminder, setShowUsernameReminder] = useState(false);
   const [showStatisticsOnForm, setShowStatisticsOnForm] = useState(false);
   const requestId = useRef<string | null>(null);
+  const submitting = useRef(false);
   const trackedFormParticipant = useRef<string | null>(null);
 
   const [selection, setSelection] = useState<ReportSelection>(emptySelection);
@@ -141,7 +142,7 @@ function Index() {
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || submitting.current) return;
     setAttempted(true);
     if (Object.values(validateReport(selection)).some(Boolean) || !selection.type) return;
     if (!participant) {
@@ -149,6 +150,7 @@ function Index() {
       return;
     }
     requestId.current ??= crypto.randomUUID();
+    submitting.current = true;
     setBusy(true);
     setSaveError("");
     try {
@@ -157,6 +159,8 @@ function Index() {
       });
 
       setReport(result);
+      setScreen("confirmation");
+      window.scrollTo({ top: 0 });
 
       captureEvent("student_submitted_problem_report", {
         participant_id: result.userId,
@@ -167,9 +171,8 @@ function Index() {
         submitted_at: result.submittedAt,
       });
 
-      await queryClient.invalidateQueries({ queryKey: ["participant-activity", participant.id] });
-      setScreen("confirmation");
-      window.scrollTo({ top: 0 });
+      // Statistics refresh is secondary: a saved report must confirm immediately.
+      void queryClient.invalidateQueries({ queryKey: ["participant-activity", participant.id] }).catch(() => {});
     } catch (failure) {
       setSaveError(
         failure instanceof Error
@@ -177,6 +180,7 @@ function Index() {
           : "Your report could not be saved. Please try again.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

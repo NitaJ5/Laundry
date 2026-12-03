@@ -34,5 +34,7 @@ use the editor.
 - Define visual styles and semantic color tokens in src/styles.css; shared Button variants supply accessible touch controls.
 - Derive the pre-submission summary directly from current form selections, without duplicate state, so corrections always appear immediately.
 - Custom experiment participants use server-validated hashed cookie sessions, not Cloud Auth; all participant tables and RPCs deny browser roles, and privileged access is confined to session-scoped server functions.
+- Participant cookies use Secure, HttpOnly, SameSite=None and partitioning to work inside embedded previews; keep server-function CSRF middleware enabled.
+- Confirm a saved report before refreshing statistics, and use a synchronous submission guard plus the existing request UUID to prevent concurrent/retried duplicates.
 - Derive weekly counts in SQL from immutable original report timestamps; database triggers prevent history loss and request UUIDs make retries idempotent.
 - Provide all-participant analysis through a service-only SQL view and privileged Cloud access, never through username-gated admin endpoints.
