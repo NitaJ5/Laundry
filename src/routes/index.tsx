@@ -553,7 +553,7 @@ onClick={() => {
             </div>
             <div className="eyebrow">CAMPUS STUDY</div>
             <h1 id="confirmation-title">Report submitted</h1>
-            <p className="intro">Your simulated report has been submitted and saved for the campus study.</p>
+<p className="intro">Your report has been successfully saved for the campus study.</p>
             <dl className="report-summary">
               <div>
                 <dt>Building</dt>
