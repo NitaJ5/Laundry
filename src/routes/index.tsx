@@ -32,6 +32,10 @@ import {
   type ReportSelection,
 } from "@/lib/laundry-report";
 import { captureEvent } from "@/lib/posthog";
+
+const PRIVACY_NOTICE_URL =
+  "https://github.com/Avto30/pdfse-f26-gan/blob/main/07-legal/privacy-notice.md";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -60,6 +64,7 @@ const emptySelection: ReportSelection = {
   issue: "",
   customDescription: "",
 };
+
 function Index() {
   const [screen, setScreen] = useState<"start" | "checking" | "login" | "form" | "confirmation">(
     "start",
@@ -68,12 +73,14 @@ function Index() {
   const check = useServerFn(checkParticipant);
   const logout = useServerFn(logoutParticipant);
   const save = useServerFn(saveParticipantReport);
+
   const identity = useQuery({
     queryKey: ["participant"],
     queryFn: () => check(),
     retry: false,
     staleTime: 0,
   });
+
   const participant = identity.data ?? null;
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -86,11 +93,15 @@ function Index() {
   const [selection, setSelection] = useState<ReportSelection>(emptySelection);
   const [attempted, setAttempted] = useState(false);
   const [report, setReport] = useState<SavedReport | null>(null);
+
   const errors = attempted
     ? validateReport(selection)
     : { building: "", type: "", machine: "", issue: "", customDescription: "" };
+
   useEffect(() => {
-    if (screen === "checking" && identity.isSuccess) setScreen(participant ? "form" : "login");
+    if (screen === "checking" && identity.isSuccess) {
+      setScreen(participant ? "form" : "login");
+    }
   }, [screen, identity.isSuccess, participant]);
 
   useEffect(() => {
@@ -114,6 +125,7 @@ function Index() {
     setSaveError("");
     setScreen(identity.isSuccess ? (participant ? "form" : "login") : "checking");
   }
+
   function reset() {
     setSelection(emptySelection);
     setAttempted(false);
@@ -124,9 +136,11 @@ function Index() {
     setShowStatisticsOnForm(false);
     setScreen("start");
   }
+
   async function signOut() {
     setBusy(true);
     setSaveError("");
+
     try {
       await queryClient.cancelQueries();
       await logout();
@@ -140,19 +154,26 @@ function Index() {
       setBusy(false);
     }
   }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+
     if (busy || submitting.current) return;
+
     setAttempted(true);
+
     if (Object.values(validateReport(selection)).some(Boolean) || !selection.type) return;
+
     if (!participant) {
       setScreen("login");
       return;
     }
+
     requestId.current ??= crypto.randomUUID();
     submitting.current = true;
     setBusy(true);
     setSaveError("");
+
     try {
       const result = await save({
         data: { ...selection, type: selection.type, requestId: requestId.current },
@@ -172,7 +193,9 @@ function Index() {
       });
 
       // Statistics refresh is secondary: a saved report must confirm immediately.
-      void queryClient.invalidateQueries({ queryKey: ["participant-activity", participant.id] }).catch(() => {});
+      void queryClient
+        .invalidateQueries({ queryKey: ["participant-activity", participant.id] })
+        .catch(() => {});
     } catch (failure) {
       setSaveError(
         failure instanceof Error
@@ -184,9 +207,11 @@ function Index() {
       setBusy(false);
     }
   }
+
   function chooseType(type: MachineType) {
     setSelection(changeMachineType(selection, type));
   }
+
   function chooseIssue(issue: string) {
     const type = selection.type;
 
@@ -236,6 +261,7 @@ function Index() {
       machine_id: machine,
     });
   }
+
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -243,6 +269,7 @@ function Index() {
           <img src="/kiu-laundry-logo.svg" alt="KIU Laundry" className="brand-logo" />
           <span className="brand-caption">DORMITORY LIFE</span>
         </div>
+
         {participant ? (
           <div className="account-controls">
             <span className="account-username">{participant.username}</span>
@@ -257,12 +284,14 @@ function Index() {
           </span>
         )}
       </header>
+
       <main className={`report-main screen-${screen}`}>
         {saveError && (
           <p className="field-error" role="alert">
             {saveError}
           </p>
         )}
+
         {screen === "checking" && (
           <section className="screen-content">
             <p role="status">Checking your session…</p>
@@ -276,10 +305,10 @@ function Index() {
             )}
           </section>
         )}
+
         {screen === "login" && (
           <ParticipantLogin
             onBack={() => setScreen("start")}
-
             onLogin={(user) => {
               captureEvent("student_completed_username_login", {
                 participant_id: user.id,
@@ -293,22 +322,33 @@ function Index() {
             }}
           />
         )}
+
         {screen === "start" && (
           <section className="screen-content" aria-labelledby="start-title">
             <div className="eyebrow">A LITTLE CARE FOR SHARED SPACES</div>
+
             <h1 id="start-title">Report a Problem</h1>
+
             <p className="intro">
               Laundry didn’t go as expected?
               <br />
               Share the problem you experienced.
             </p>
+
             <div className="illustration-band">
               <LaundryIllustration />
             </div>
-            <Button variant="report" size="touch" className="primary-action" onClick={beginReport}>
+
+            <Button
+              variant="report"
+              size="touch"
+              className="primary-action"
+              onClick={beginReport}
+            >
               Report a Problem
               <ArrowRight />
             </Button>
+
             <div className="context-note">
               <Info size={19} />
               <p>
@@ -317,14 +357,17 @@ function Index() {
                 They are not verified machine diagnostics.
               </p>
             </div>
+
             <div className="simulation-note">
               <span className="note-line" />
               Campus study · No guaranteed maintenance response.
               <span className="note-line" />
             </div>
+
             {participant && <ParticipantActivity participant={participant} />}
           </section>
         )}
+
         {screen === "form" && (
           <section className="screen-content" aria-labelledby="form-title">
             <div className="form-topline">
@@ -337,16 +380,21 @@ function Index() {
                 <ArrowLeft />
                 Back
               </Button>
+
               <span className="step-label">REPORT DETAILS</span>
             </div>
+
             <h1 id="form-title">Report a Problem</h1>
+
             <p className="intro form-intro">What happened with your machine?</p>
+
             {showUsernameReminder && participant && (
               <UsernameReminder
                 username={participant.username}
                 onDismiss={() => setShowUsernameReminder(false)}
               />
             )}
+
             {participant && (
               <>
                 <Button
@@ -356,17 +404,19 @@ function Index() {
                   className="w-full mt-5"
                   aria-expanded={showStatisticsOnForm}
                   aria-controls="form-statistics"
-onClick={() => {
-  if (!showStatisticsOnForm) {
-    captureEvent("student_opened_reporting_statistics", {
-      participant_id: participant.id,
-    });
-  }
+                  onClick={() => {
+                    if (!showStatisticsOnForm) {
+                      captureEvent("student_opened_reporting_statistics", {
+                        participant_id: participant.id,
+                      });
+                    }
 
-  setShowStatisticsOnForm(!showStatisticsOnForm);
-}}                >
+                    setShowStatisticsOnForm(!showStatisticsOnForm);
+                  }}
+                >
                   {showStatisticsOnForm ? "Hide my statistics" : "View my statistics"}
                 </Button>
+
                 {showStatisticsOnForm && (
                   <div id="form-statistics">
                     <ParticipantActivity participant={participant} />
@@ -374,19 +424,24 @@ onClick={() => {
                 )}
               </>
             )}
+
             <form onSubmit={submit} noValidate>
               <fieldset disabled={busy} className="report-fields">
                 <div className="form-section">
                   <label className="field-label" htmlFor="building">
-                    <span className="field-number">01</span>Building
+                    <span className="field-number">01</span>
+                    Building
                   </label>
+
                   <select
                     id="building"
                     required
                     value={selection.building}
                     aria-invalid={Boolean(errors.building)}
                     aria-describedby={errors.building ? "building-error" : undefined}
-                    onChange={(e) => updateMachineSelection({ ...selection, building: e.target.value })}
+                    onChange={(e) =>
+                      updateMachineSelection({ ...selection, building: e.target.value })
+                    }
                   >
                     <option value="">Select a building</option>
                     {buildings.map((building) => (
@@ -395,16 +450,20 @@ onClick={() => {
                       </option>
                     ))}
                   </select>
+
                   {errors.building && (
                     <p id="building-error" className="field-error" role="alert">
                       {errors.building}
                     </p>
                   )}
                 </div>
+
                 <fieldset className="form-section">
                   <legend>
-                    <span className="field-number">02</span>Machine type
+                    <span className="field-number">02</span>
+                    Machine type
                   </legend>
+
                   <div className="type-options">
                     {(["Washer", "Dryer"] as const).map((type) => (
                       <Button
@@ -417,34 +476,43 @@ onClick={() => {
                         onClick={() => chooseType(type)}
                       >
                         {type === "Washer" ? <WashingMachine /> : <Wind />}
+
                         <span>
                           {type === "Washer" ? "Washing machine" : "Dryer"}
                           <span className="type-abbreviation">
                             {type === "Washer" ? "Left · W1–W6" : "Right · D1–D7"}
                           </span>
                         </span>
+
                         {selection.type === type && <Check className="type-check" />}
                       </Button>
                     ))}
                   </div>
+
                   {errors.type && (
                     <p className="field-error" role="alert">
                       {errors.type}
                     </p>
                   )}
                 </fieldset>
+
                 <div className="form-section">
                   <label className="field-label" htmlFor="machine">
-                    <span className="field-number">03</span>Machine
+                    <span className="field-number">03</span>
+                    Machine
                   </label>
+
                   <select
                     id="machine"
                     value={selection.machine}
                     aria-invalid={Boolean(errors.machine)}
                     aria-describedby="machine-note machine-error"
-                    onChange={(e) => updateMachineSelection({ ...selection, machine: e.target.value })}
+                    onChange={(e) =>
+                      updateMachineSelection({ ...selection, machine: e.target.value })
+                    }
                   >
                     <option value="">Select a machine</option>
+
                     {selection.type &&
                       machines[selection.type].map((id) => (
                         <option key={id} value={id}>
@@ -452,26 +520,47 @@ onClick={() => {
                         </option>
                       ))}
                   </select>
+
                   {selection.type && selection.machine && (
-                    <div className={`selected-equipment equipment-${selection.type.toLowerCase()}`} role="status">
-                      {selection.type === "Washer" ? <WashingMachine aria-hidden="true" /> : <Wind aria-hidden="true" />}
-                      <span><span className="selected-equipment-label">Selected equipment</span><strong>{selection.type === "Washer" ? "Washing machine" : "Dryer"} · {selection.machine}</strong></span>
+                    <div
+                      className={`selected-equipment equipment-${selection.type.toLowerCase()}`}
+                      role="status"
+                    >
+                      {selection.type === "Washer" ? (
+                        <WashingMachine aria-hidden="true" />
+                      ) : (
+                        <Wind aria-hidden="true" />
+                      )}
+
+                      <span>
+                        <span className="selected-equipment-label">Selected equipment</span>
+                        <strong>
+                          {selection.type === "Washer" ? "Washing machine" : "Dryer"} ·{" "}
+                          {selection.machine}
+                        </strong>
+                      </span>
+
                       <Check aria-label="Selected" />
                     </div>
                   )}
+
                   <p id="machine-note" className="field-help">
                     Washing machines from the left and dryers from the right.
                   </p>
+
                   {errors.machine && (
                     <p id="machine-error" className="field-error" role="alert">
                       {errors.machine}
                     </p>
                   )}
                 </div>
+
                 <fieldset className="form-section">
                   <legend>
-                    <span className="field-number">04</span>Problem experienced
+                    <span className="field-number">04</span>
+                    Problem experienced
                   </legend>
+
                   {selection.type ? (
                     <div className="issue-options">
                       {[...issues[selection.type], otherProblem].map((issue) => (
@@ -481,8 +570,8 @@ onClick={() => {
                             name="issue"
                             value={issue}
                             checked={selection.issue === issue}
-                            onChange={() => chooseIssue(issue)}     
-                                                 />
+                            onChange={() => chooseIssue(issue)}
+                          />
                           <span>{issue}</span>
                         </label>
                       ))}
@@ -490,16 +579,19 @@ onClick={() => {
                   ) : (
                     <p className="issue-empty">No machine type selected</p>
                   )}
+
                   {errors.issue && (
                     <p className="field-error" role="alert">
                       {errors.issue}
                     </p>
                   )}
+
                   {selection.issue === otherProblem && (
                     <div className="custom-problem">
                       <label className="field-label" htmlFor="custom-description">
                         Describe the problem
                       </label>
+
                       <textarea
                         id="custom-description"
                         rows={4}
@@ -508,12 +600,21 @@ onClick={() => {
                         value={selection.customDescription}
                         aria-invalid={Boolean(errors.customDescription)}
                         aria-describedby={
-                          errors.customDescription ? "description-error" : undefined
+                          errors.customDescription
+                            ? "description-privacy-note description-error"
+                            : "description-privacy-note"
                         }
                         onChange={(e) =>
                           setSelection({ ...selection, customDescription: e.target.value })
                         }
                       />
+
+                      <p id="description-privacy-note" className="field-help">
+                        Describe only the machine problem. Do not include names,
+                        phone numbers, email addresses, student IDs or other
+                        unnecessary personal information.
+                      </p>
+
                       {errors.customDescription && (
                         <p id="description-error" className="field-error" role="alert">
                           {errors.customDescription}
@@ -523,46 +624,112 @@ onClick={() => {
                   )}
                 </fieldset>
               </fieldset>
-              <section className="review-summary" aria-labelledby="review-title" aria-live="polite" aria-atomic="true">
+
+              <section
+                className="review-summary"
+                aria-labelledby="review-title"
+                aria-live="polite"
+                aria-atomic="true"
+              >
                 <h2 id="review-title">Your report summary</h2>
+
                 <dl>
-                  <div><dt>Building</dt><dd>{selection.building || "Not selected"}</dd></div>
-                  <div><dt>Machine type</dt><dd>{selection.type === "Washer" ? "Washing machine" : selection.type || "Not selected"}</dd></div>
-                  <div><dt>Machine identifier</dt><dd>{selection.machine || "Not selected"}</dd></div>
-                  <div><dt>Problem</dt><dd>{selection.issue === otherProblem ? selection.customDescription.trim() || "Description not entered" : selection.issue || "Not selected"}</dd></div>
+                  <div>
+                    <dt>Building</dt>
+                    <dd>{selection.building || "Not selected"}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Machine type</dt>
+                    <dd>
+                      {selection.type === "Washer"
+                        ? "Washing machine"
+                        : selection.type || "Not selected"}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>Machine identifier</dt>
+                    <dd>{selection.machine || "Not selected"}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Problem</dt>
+                    <dd>
+                      {selection.issue === otherProblem
+                        ? selection.customDescription.trim() || "Description not entered"
+                        : selection.issue || "Not selected"}
+                    </dd>
+                  </div>
                 </dl>
               </section>
+
+              <p
+                className="field-help"
+                id="report-privacy-notice"
+                style={{ marginBottom: "12px", lineHeight: 1.6 }}
+              >
+                By submitting, you agree to the collection of this report and
+                associated usage analytics for the campus study.
+                Do not include unnecessary personal information.
+                Read our{" "}
+                <a
+                  href={PRIVACY_NOTICE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-medium"
+                >
+                  Privacy Notice
+                </a>.
+              </p>
+
               <Button
                 variant="report"
                 size="touch"
                 type="submit"
                 className="primary-action"
                 disabled={busy}
+                aria-describedby="report-privacy-notice"
               >
                 {busy ? "Submitting…" : "Submit report"}
                 <ArrowRight />
               </Button>
-              <p className="form-disclaimer">Campus study — no guaranteed maintenance response.</p>
+
+              <p className="form-disclaimer">
+                Campus study — no guaranteed maintenance response.
+              </p>
             </form>
           </section>
         )}
+
         {screen === "confirmation" && report && (
-          <section className="screen-content confirmation" aria-labelledby="confirmation-title">
+          <section
+            className="screen-content confirmation"
+            aria-labelledby="confirmation-title"
+          >
             <div className="confirmation-symbol">
               <CircleCheck size={45} strokeWidth={1.6} />
             </div>
+
             <div className="eyebrow">CAMPUS STUDY</div>
+
             <h1 id="confirmation-title">Report submitted</h1>
-<p className="intro">Your report has been successfully saved for the campus study.</p>
+
+            <p className="intro">
+              Your report has been successfully saved for the campus study.
+            </p>
+
             <dl className="report-summary">
               <div>
                 <dt>Building</dt>
                 <dd>{report.building}</dd>
               </div>
+
               <div>
                 <dt>Machine type</dt>
                 <dd>{report.type === "Washer" ? "Washing machine" : "Dryer"}</dd>
               </div>
+
               <div>
                 <dt>Machine</dt>
                 <dd>
@@ -570,12 +737,16 @@ onClick={() => {
                   <span className="machine-tag">{report.machine}</span>
                 </dd>
               </div>
+
               <div>
                 <dt>Problem experienced</dt>
                 <dd>
-                  {report.issue === otherProblem ? report.customDescription.trim() : report.issue}
+                  {report.issue === otherProblem
+                    ? report.customDescription.trim()
+                    : report.issue}
                 </dd>
               </div>
+
               <div>
                 <dt>Submission time</dt>
                 <dd>
@@ -594,21 +765,43 @@ onClick={() => {
                 </dd>
               </div>
             </dl>
+
             <div className="confirmation-notice">
               <Info size={20} />
-              <p>Reporting helps document equipment problems for the campus study. It does not guarantee inspection or repair.</p>
+              <p>
+                Reporting helps document equipment problems for the campus study.
+                It does not guarantee inspection or repair.
+              </p>
             </div>
-            <Button variant="report" size="touch" className="primary-action" onClick={reset}>
+
+            <Button
+              variant="report"
+              size="touch"
+              className="primary-action"
+              onClick={reset}
+            >
               Back to start
               <ArrowRight />
             </Button>
+
             {participant && <ParticipantActivity participant={participant} />}
           </section>
         )}
       </main>
+
       <footer className="site-footer">
         <span>KIU DORMITORY</span>
-        <span>Student reporting · Campus study</span>
+        <span>
+          Student reporting · Campus study ·{" "}
+          <a
+            href={PRIVACY_NOTICE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Privacy Notice
+          </a>
+        </span>
       </footer>
     </div>
   );
